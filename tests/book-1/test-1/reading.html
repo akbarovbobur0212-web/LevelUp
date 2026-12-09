@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEFR Reading – Test 1 (Parts 1–5)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:Arial,sans-serif;font-size:14px;color:#222;background:#fff;overflow:hidden}
+body{display:flex;flex-direction:column}
+/* Hide Netlify badge & keep bottom navigation clear */
+[class*="netlify"],[id*="netlify"],a[href*="netlify.com"],iframe[src*="netlify"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.promo-bar{width:100%;background:#1d3557;border-bottom:1px solid #17304d;flex-shrink:0;padding:7px 18px;display:flex;align-items:center;justify-content:space-between;color:#fff;font-size:12.5px}
+.promo-bar a{color:#ffd166;font-weight:700;text-decoration:none}
+.promo-bar a:hover{text-decoration:underline}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:50px;border-bottom:2px solid #ddd;background:#fff;flex-shrink:0;position:relative;z-index:20}
+.topbar-left{display:flex;align-items:center}
+.topbar-logo{background:#c8102e;color:#fff;font-weight:900;font-size:19px;padding:4px 9px;letter-spacing:2px}
+.tid{font-size:13px;color:#444;margin-left:12px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.timer{display:flex;align-items:center;gap:7px;border:1px solid #ccc;border-radius:3px;padding:5px 14px;font-size:15px;font-weight:700;color:#222;background:#f7f7f7}
+.timer svg{width:17px;height:17px}
+.finish-btn{background:#1d3557;color:#fff;border:none;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer;border-radius:3px}
+.finish-btn:hover{background:#142640}
+.finish-btn.finished{background:#2d6a4f}
+.part-hdr{background:#f5f5f5;padding:10px 18px;border-bottom:1px solid #ccc;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.part-hdr strong{display:block;font-size:14px}
+.part-hdr span{font-size:13px;color:#555}
+.part-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.part-tab{padding:5px 11px;border:1px solid #bbb;background:#fff;border-radius:3px;font-size:12px;font-weight:700;cursor:pointer;color:#333}
+.part-tab.active{background:#c8102e;color:#fff;border-color:#c8102e}
+.split{display:flex;flex:1;overflow:hidden;position:relative;z-index:1}
+.left{width:52%;min-width:280px;overflow-y:auto;padding:26px 32px;line-height:1.78;font-size:14px;flex-shrink:0}
+.left h2{font-size:20px;font-weight:700;margin-bottom:14px;line-height:1.4;text-align:center}
+.left h3{font-size:16px;font-weight:700;margin:16px 0 8px;color:#1d3557}
+.left p{margin-bottom:12px;text-align:justify}
+.paragraph-block{margin:0 0 18px;scroll-margin-top:18px}
+.left .paragraph-block p{margin-bottom:0}
+.para-label{font-weight:800;color:#1d3557;margin-right:6px}
+.handle{width:9px;flex-shrink:0;background:#e0e0e0;border-left:1px solid #ccc;border-right:1px solid #ccc;cursor:col-resize;display:flex;align-items:center;justify-content:center}
+.handle::after{content:'⋮';font-size:18px;color:#bbb;pointer-events:none}
+.handle:hover,.handle.active{background:#c8102e}
+.handle:hover::after,.handle.active::after{color:#fff}
+.right{flex:1;min-width:300px;overflow-y:auto;padding:22px 26px}
+.right h3{font-size:15px;font-weight:700;margin-bottom:10px}
+.instr{font-size:13px;color:#333;line-height:1.55;margin-bottom:18px;padding:10px 14px;background:#fafaf8;border-left:3px solid #c8102e}
+.qblock{margin-bottom:14px;scroll-margin-top:20px}
+.match-row{display:grid;grid-template-columns:48px minmax(0,1fr) 150px;align-items:stretch;border:1px solid #c7c7c7;border-radius:4px;overflow:hidden;margin-bottom:9px;background:#fff}
+.match-row .qnum{min-height:54px;display:flex;align-items:center;justify-content:center;background:#eef3f9;border-right:1px solid #b9c2cc;font-weight:800}
+.match-row .person{padding:10px 12px;font-weight:600;line-height:1.45;display:flex;align-items:center}
+.q-select{font-size:13px;border:1.5px solid #ccc;border-radius:3px;padding:6px 8px;outline:none;cursor:pointer;background:#fff;align-self:center;margin:8px;font-weight:600}
+.q-select:focus{border-color:#c8102e}
+.summary-box{border:1px solid #c7c7c7;background:#fafafa;padding:16px 18px;border-radius:3px;line-height:2.15;margin-bottom:22px}
+.summary-box p{margin-bottom:12px}
+.summary-box p:last-child{margin-bottom:0}
+.word-input{width:140px;border:1.5px solid #ccc;border-radius:3px;padding:4px 8px;outline:none;font-size:14px;text-align:center;background:#fff;margin:0 4px;vertical-align:middle}
+.word-input:focus{border-color:#c8102e}
+.inline-qnum{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:1.5px solid #888;border-radius:2px;font-size:12px;font-weight:700;vertical-align:middle;margin:0 3px;background:#eef3f9}
+.mcq-card{border:1px solid #c7c7c7;border-radius:4px;background:#fff;margin-bottom:16px;overflow:hidden;scroll-margin-top:20px}
+.mcq-title{padding:11px 14px;background:#fafafa;border-bottom:1px solid #e1e1e1;font-weight:700;line-height:1.45}
+.mcq-options{padding:8px 10px 10px}
+.mcq-opt{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;margin:6px 0;padding:8px 10px;border:1px solid #c7c7c7;border-radius:3px;background:#fff;cursor:pointer;transition:.12s;font-size:13px;line-height:1.45;user-select:none}
+.mcq-opt:hover{border-color:#888;background:#f7f7f7}
+.mcq-opt .letter{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1.5px solid #999;border-radius:2px;background:#fff;font-weight:800}
+.mcq-opt.selected{border-color:#c8102e;background:#fff4f4}
+.mcq-opt.selected .letter{border-color:#c8102e;color:#c8102e;background:#fff}
+.bot{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:8px 18px;border-top:1px solid #ccc;background:#fff;flex-shrink:0;position:relative;z-index:30;overflow-x:auto}
+.bot-left{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
+.plabel{font-size:13px;font-weight:700;color:#333;margin-right:6px}
+.dot{width:23px;height:23px;border:1.5px solid #aaa;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;cursor:pointer;border-radius:2px;color:#555;background:#fff;transition:all .15s}
+.dot:hover{background:#f0f0f0;border-color:#888}
+.dot.ans{background:#555;color:#fff;border-color:#555}
+.dot.cur{border:2.5px solid #c8102e!important;color:#c8102e!important;background:#fff!important}
+.navbtns{display:flex;gap:6px;flex-shrink:0;position:relative;z-index:40;margin-left:4px}
+.nav{width:38px;height:34px;background:#555;color:#fff;border:none;font-size:18px;cursor:pointer;border-radius:2px;display:flex;align-items:center;justify-content:center}
+.nav:hover{background:#333}
+.nav:disabled{background:#ccc;cursor:not-allowed}
+.hl-yellow{background:#fff176;border-radius:2px}
+.hl-note{background:#b3e5fc;border-radius:2px;position:relative}
+.hl-note::after{content:attr(data-note);display:none;position:absolute;bottom:calc(100% + 8px);left:0;background:#333;color:#fff;font-size:12px;line-height:1.45;padding:6px 10px;border-radius:4px;white-space:pre-wrap;max-width:240px;z-index:600;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.hl-note:hover::after{display:block}
+.ctx-menu{position:fixed;background:#fff;border:1px solid #ccc;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.18);z-index:8999;min-width:140px;overflow:hidden;display:none}
+.ctx-menu.show{display:block}
+.ctx-item{padding:10px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:9px;user-select:none}
+.ctx-item:hover{background:#f5f5f5}
+.ctx-sep{height:1px;background:#eee}
+.note-dialog{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9500;display:none;align-items:center;justify-content:center}
+.note-dialog.show{display:flex}
+.note-box{background:#fff;border-radius:4px;padding:22px 24px;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,.22)}
+.note-box h4{font-size:14px;font-weight:700;margin-bottom:10px}
+.note-box textarea{width:100%;height:90px;border:1px solid #ccc;border-radius:3px;padding:8px;font-size:13px;font-family:Arial,sans-serif;resize:none;outline:none}
+.note-btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.note-btns button{padding:7px 18px;border:none;border-radius:2px;font-size:13px;cursor:pointer;font-weight:600}
+.note-save{background:#c8102e;color:#fff}
+.note-cancel{background:#eee;color:#333}
+.confirm-dialog{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:8500;align-items:center;justify-content:center;padding:16px}
+.confirm-dialog.on{display:flex}
+.confirm-box{background:#fff;border-radius:4px;padding:24px 28px;max-width:400px;width:100%;box-shadow:0 10px 36px rgba(0,0,0,.25)}
+.confirm-box h3{font-size:16px;font-weight:700;color:#1d3557;margin-bottom:8px}
+.confirm-box p{font-size:13.5px;color:#444;line-height:1.5;margin-bottom:18px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px}
+.btn-sec{background:#e5e7eb;color:#222;border:none;padding:8px 16px;font-size:13px;font-weight:700;border-radius:3px;cursor:pointer}
+.btn-pri{background:#c8102e;color:#fff;border:none;padding:8px 18px;font-size:13px;font-weight:700;border-radius:3px;cursor:pointer}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:7000;align-items:center;justify-content:center}
+.overlay.on{display:flex}
+.revbox{background:#fff;border-radius:4px;padding:28px 32px;max-width:760px;width:93%;max-height:86vh;overflow-y:auto}
+.revbox h2{font-size:18px;font-weight:700;color:#c8102e;margin-bottom:18px}
+.scorecard{background:#f9f9f6;border:1px solid #ccc;padding:18px 22px;border-radius:4px;margin-bottom:20px}
+.score-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:10px}
+.band{font-size:42px;font-weight:900;color:#c8102e;line-height:1}
+.level-badge{background:#1d3557;color:#fff;padding:7px 14px;border-radius:4px;font-size:14px;font-weight:800}
+.level-desc{font-size:13px;color:#444;line-height:1.5;margin-top:8px}
+.correct-list-box{background:#eef6f0;border:1px solid #b7dfc4;border-radius:4px;padding:12px 14px;margin-bottom:18px;font-size:13px;color:#1b4332;line-height:1.55}
+.ritem{margin-bottom:12px;padding:10px 14px;border:1px solid #e0e0e0;border-radius:3px;font-size:13px}
+.ritem .rlabel{font-size:11px;font-weight:700;text-transform:uppercase;color:#999;margin-bottom:4px}
+.ok-lbl{color:#28a745;font-weight:700}
+.bad-lbl{color:#c8102e;font-weight:700}
+.explain-box{margin-top:9px;padding:10px 12px;background:#f7f9fb;border-left:3px solid #1d3557;border-radius:2px;line-height:1.55;color:#333}
+.explain-box b{color:#1d3557}
+.close-btn{background:#c8102e;color:#fff;border:none;padding:10px 28px;font-size:14px;cursor:pointer;border-radius:2px;margin-top:16px;font-weight:700}
+@media(max-width:760px){
+  .topbar{padding:0 8px}
+  .tid{display:none}
+  .topbar-right{gap:6px}
+  .timer{padding:5px 8px;font-size:13px}
+  .finish-btn{padding:7px 12px;font-size:12px}
+  .split{display:block;overflow-y:auto}
+  .left,.right{width:100%!important;min-width:0!important;overflow:visible;padding:18px}
+  .handle{display:none}
+  .bot{padding:7px 8px}
+  .dot{width:20px;height:20px;font-size:8px}
+  .nav{width:34px;height:30px;font-size:16px}
+  .match-row{grid-template-columns:42px minmax(0,1fr) 115px}
+}
+</style>
+</head>
+<body>
+<div class="promo-bar">
+  <span>CEFR Reading – Test 1 (Parts 1–5)</span>
+  <a href="https://t.me/akbarov_oo2" target="_blank" rel="noopener noreferrer">@akbarov_oo2</a>
+</div>
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">CEFR</div>
+    <span class="tid" id="tidDisplay">Test taker ID: STUDENT</span>
+  </div>
+  <div class="topbar-right">
+    <div class="timer" id="timerBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span id="timerTxt">00:00</span>
+    </div>
+    <button class="finish-btn" id="finishTestBtn" onclick="openFinishConfirm()">Finish Test</button>
+  </div>
+</div>
+<div class="part-hdr">
+  <div>
+    <strong id="partTitle">TEST 1 – PART 1 (Questions 1–6)</strong>
+    <span id="partSub">Read the text. Fill in each gap with ONE word. You must use a word which is somewhere in the rest of the text.</span>
+  </div>
+  <div class="part-tabs">
+    <button class="part-tab active" id="tab1" onclick="switchPart(1)">Part 1 (1–6)</button>
+    <button class="part-tab" id="tab2" onclick="switchPart(2)">Part 2 (7–14)</button>
+    <button class="part-tab" id="tab3" onclick="switchPart(3)">Part 3 (15–20)</button>
+    <button class="part-tab" id="tab4" onclick="switchPart(4)">Part 4 (21–29)</button>
+    <button class="part-tab" id="tab5" onclick="switchPart(5)">Part 5 (30–35)</button>
+  </div>
+</div>
+<div class="split" id="splitWrap">
+  <div class="left" id="passagePane"></div>
+  <div class="handle" id="dragHandle"></div>
+  <div class="right" id="qPane"></div>
+</div>
+<div class="bot">
+  <div class="bot-left" id="dotsBar"></div>
+  <div class="navbtns">
+    <button class="nav" id="btnPrev" onclick="navQ(-1)">←</button>
+    <button class="nav" id="btnNext" onclick="navQ(1)">→</button>
+  </div>
+</div>
+<div class="confirm-dialog" id="finishConfirm">
+  <div class="confirm-box">
+    <h3>Finish Test 1 Reading?</h3>
+    <p>Once you finish the test, the test ends, the timer stops, and your score, correct items, and CEFR level are shown.</p>
+    <div class="confirm-actions">
+      <button class="btn-sec" onclick="closeFinishConfirm()">Cancel</button>
+      <button class="btn-pri" onclick="confirmFinishTest()">Finish Test</button>
+    </div>
+  </div>
+</div>
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxHL" onclick="doHighlight()">🖊&nbsp; Highlight</div>
+  <div class="ctx-sep" id="ctxSep1"></div>
+  <div class="ctx-item" id="ctxNote" onclick="openNoteDialog()">📝&nbsp; Note</div>
+  <div class="ctx-sep" id="ctxSep2" style="display:none"></div>
+  <div class="ctx-item" id="ctxClear" onclick="doClear()" style="display:none">🗑&nbsp; Clear</div>
+</div>
+<div class="note-dialog" id="noteDialog">
+  <div class="note-box">
+    <h4>📝 Add Note</h4>
+    <textarea id="noteText" placeholder="Type your note here…"></textarea>
+    <div class="note-btns">
+      <button class="note-cancel" onclick="closeNote()">Cancel</button>
+      <button class="note-save" onclick="saveNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="overlay">
+  <div class="revbox">
+    <h2>📋 Test 1 Results</h2>
+    <div class="scorecard" id="scoreCard"></div>
+    <div class="correct-list-box" id="correctSummaryBox"></div>
+    <div id="revItems"></div>
+    <button class="close-btn" onclick="closeReview()">✕ Close</button>
+  </div>
+</div>
+<script>
+const PARTS = {
+  1: {
+    title: "TEST 1 – PART 1 (Questions 1–6)",
+    sub: "Read the text. Fill in each gap with ONE word. You must use a word which is somewhere in the rest of the text.",
+    passage: `<h2>Bournville: A Chocolate Village</h2>
+<div class="paragraph-block"><p>If you love chocolate, maybe you have eaten a bar of Cadbury's Bournville chocolate. But Bournville isn't just the name of an English chocolate bar. It's the name of a village that was built especially for workers at the Cadbury's <b>(1) ....................</b> factory.</p></div>
+<div class="paragraph-block"><p>George and Richard Cadbury took over the cocoa and chocolate business from their father in 1861. A few years later, they decided to move the factory out of the center of Birmingham, a city in the middle of England, to a new location where they could expand. They chose an area close to the railways and canals so that they could receive milk deliveries easily and send the finished products to stores across the country.</p></div>
+<div class="paragraph-block"><p>Here, the air was much cleaner than in the city centre, and the Cadbury brothers thought it would be a much healthier place for their employees to work. They named the site Bournville after a local river called 'The Bourn'. 'Ville', the French word for town, was used because at the time, people <b>(2) ....................</b> French chocolate was the highest quality. The new <b>(3) ....................</b> opened in 1879. Close to it, they built a village where the factory workers could <b>(4) ....................</b>. By 1900, there were 313 houses on the site, and many more were <b>(5) ....................</b> later.</p></div>
+<div class="paragraph-block"><p>The Cadbury family were religious and thought that it was right to help other people. They thought their workers deserved to live and <b>(6) ....................</b> in good conditions. In the factory, workers were given a fair wage, a pension and access to medical treatment. The village was also designed to provide the best possible conditions for workers too.</p></div>`,
+    questions: `<h3>Questions 1–6</h3>
+<div class="instr">Read the text. Fill in each gap with <b>ONE word</b>. You must use a word which is somewhere in the rest of the text.</div>
+<div class="summary-box">
+  <p>If you love chocolate, maybe you have eaten a bar of Cadbury's Bournville chocolate. But Bournville isn't just the name of an English chocolate bar. It's the name of a village that was built especially for workers at the Cadbury's <span class="inline-qnum" id="qb-1">1</span><input type="text" class="word-input answer-input" data-q="q1" placeholder="1" autocomplete="off"> factory.</p>
+  <p>George and Richard Cadbury took over the cocoa and chocolate business from their father in 1861. A few years later, they decided to move the factory out of the center of Birmingham, a city in the middle of England, to a new location where they could expand. They chose an area close to the railways and canals so that they could receive milk deliveries easily and send the finished products to stores across the country.</p>
+  <p>Here, the air was much cleaner than in the city centre, and the Cadbury brothers thought it would be a much healthier place for their employees to work. They named the site Bournville after a local river called 'The Bourn'. 'Ville', the French word for town, was used because at the time, people <span class="inline-qnum" id="qb-2">2</span><input type="text" class="word-input answer-input" data-q="q2" placeholder="2" autocomplete="off"> French chocolate was the highest quality. The new <span class="inline-qnum" id="qb-3">3</span><input type="text" class="word-input answer-input" data-q="q3" placeholder="3" autocomplete="off"> opened in 1879. Close to it, they built a village where the factory workers could <span class="inline-qnum" id="qb-4">4</span><input type="text" class="word-input answer-input" data-q="q4" placeholder="4" autocomplete="off">. By 1900, there were 313 houses on the site, and many more were <span class="inline-qnum" id="qb-5">5</span><input type="text" class="word-input answer-input" data-q="q5" placeholder="5" autocomplete="off"> later.</p>
+  <p>The Cadbury family were religious and thought that it was right to help other people. They thought their workers deserved to live and <span class="inline-qnum" id="qb-6">6</span><input type="text" class="word-input answer-input" data-q="q6" placeholder="6" autocomplete="off"> in good conditions. In the factory, workers were given a fair wage, a pension and access to medical treatment. The village was also designed to provide the best possible conditions for workers too.</p>
+</div>`
+  },
+  2: {
+    title: "TEST 1 – PART 2 (Questions 7–14)",
+    sub: "Read the texts 7–14 and the statements A–J. Decide which text matches with the situation described in the statements.",
+    passage: `<h2>Unusual Restaurants – Texts 7–14</h2>
+<div class="paragraph-block"><p><span class="para-label">7. Top Secret</span><br>Don't expect great views here, as this restaurant is a hiding place for spies. You'll need the password to get into our large dining room where you will share long tables with other spies. Reasonable prices for a range of chicken, meat, or fish dishes.</p></div>
+<div class="paragraph-block"><p><span class="para-label">8. Undersea Restaurant</span><br>Located 5m under the sea, the Undersea Restaurant is the world's only aquarium restaurant where you and our other guests can see life under the ocean from your chair. Enjoy our special range of fresh food from the sea! Celebrate our first anniversary with great discounts. Not open for lunch on Monday.</p></div>
+<div class="paragraph-block"><p><span class="para-label">9. The Ninja Castle</span><br>Discover the world of the ninja warrior in our restaurant which has been designed as a ninja castle. It's conveniently located inside the shopping center with private rooms for small groups. Not cheap but you can enjoy Japanese fish or meat dishes. Closed all day Tuesday.</p></div>
+<div class="paragraph-block"><p><span class="para-label">10. The Ice Room</span><br>Situated in the basement of the Winter Hotel, The Ice Room is a very special restaurant. The tables, chairs and walls are made of ice. Enjoy our Swedish fish dishes with a cup of hot soup. Open in winter only. Reserve our smaller rooms for private parties.</p></div>
+<div class="paragraph-block"><p><span class="para-label">11. Food for all</span><br>The dining room is arranged around an open kitchen so you can chat to the many guests and watch our chefs as they prepare a variety of vegetarian dishes. There's no list of prices, just pay what you can. And if you find you don't have enough money, you can wash up. Closed Thursdays.</p></div>
+<div class="paragraph-block"><p><span class="para-label">12. FLOOR 100</span><br>Enjoy amazing sunset over the city from the 100th floor at the top of the Star Building as world-famous chef, Marco Louis, prepares food for all tastes. We have two private dining rooms for small groups. At Floor 100, expect top food for top prices! Open Monday to Saturday.</p></div>
+<div class="paragraph-block"><p><span class="para-label">13. Lights Off</span><br>At Lights Off, you and our other guests sit in a completely black dining room where you are guided and served by blind individuals who have been specially trained to serve meals in the dark. Your three-course menu includes a starter, fish or vegetarian main course and a dessert. Price range: mid-high.</p></div>
+<div class="paragraph-block"><p><span class="para-label">14. The Enormous Steak</span><br>You are the chef at the Enormous Steak in Marshes Wildlife Park. Choose a steak and cook it yourself on the huge indoor grill. You don't have to worry about the weather to enjoy this barbecue or to watch the animals from the windows. Expensive but recommended.</p></div>`,
+    questions: `<h3>Questions 7–14</h3>
+<div class="instr">Read the texts <b>7–14</b> and the statements <b>A–J</b>. Decide which text matches with the situation described in the statements. Each statement can be used <b>ONCE</b> only. There are <b>TWO</b> extra statements which you do not need to use. Mark your answers on the answer sheet.</div>
+<div class="match-row qblock" id="qb-A"><div class="qnum">A</div><div class="person">Tom would like to go to a restaurant that operates seasonally and taste Scandinavian cuisines.</div><select class="q-select answer-select" data-q="qA"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-B"><div class="qnum">B</div><div class="person">Emelie's family wants to lunch out and have foreign food. They'd prefer somewhere they can eat alone as a family because Emily leaves Sweden for a month.</div><select class="q-select answer-select" data-q="qB"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-C"><div class="qnum">C</div><div class="person">Sara and her friends ate in Spider-Man's Web last week. They would like to try another character restaurant this Thursday. They don't eat fish or expensive meals.</div><select class="q-select answer-select" data-q="qC"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-D"><div class="qnum">D</div><div class="person">Jim would like to have dinner in a scary restaurant where customers are served by the disabled.</div><select class="q-select answer-select" data-q="qD"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-E"><div class="qnum">E</div><div class="person">Jack's parents want to celebrate their summer wedding anniversary. They hate being with other people. The family normally orders steak, but Jack wants something different.</div><select class="q-select answer-select" data-q="qE"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-F"><div class="qnum">F</div><div class="person">Jasmine wants to take her teacher out for a meal in the evening. They will eat fish and the restaurant should have interesting views and be inexpensive.</div><select class="q-select answer-select" data-q="qF"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-G"><div class="qnum">G</div><div class="person">Jon is staying with an English-speaking friend. They want to go to a restaurant with special views on Sunday. Jon would prefer to eat meat rather than fish or vegetarian food.</div><select class="q-select answer-select" data-q="qG"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-H"><div class="qnum">H</div><div class="person">Mary would like to try to eat Indian meals by hand.</div><select class="q-select answer-select" data-q="qH"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-I"><div class="qnum">I</div><div class="person">Nora is fond of catching fish and preparing with it.</div><select class="q-select answer-select" data-q="qI"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>
+<div class="match-row qblock" id="qb-J"><div class="qnum">J</div><div class="person">Ken is keen on meeting new people while having his meal. He needs a budget meal and doesn't mind doing some kitchen work, if necessary.</div><select class="q-select answer-select" data-q="qJ"><option value="">—</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option></select></div>`
+  },
+  3: {
+    title: "TEST 1 – PART 3 (Questions 15–20)",
+    sub: "Read the text and choose the correct heading for each paragraph from the list of headings below.",
+    passage: `<h2>Gifted Children</h2>
+<div class="paragraph-block"><p><span class="para-label">I.</span>Gifted children's behaviour differs from that of their age-mates. Many gifted children learn to read early, with better comprehension of the nuances of language. As much as half of the gifted and talented population has learned to read before entering school. They can work independently at an earlier age and can concentrate for longer periods. They like to learn new things, are willing to examine the unusual, and are highly inquisitive.</p></div>
+<div class="paragraph-block"><p><span class="para-label">II.</span>Being academically gifted is a topic laced with myths and fears, many of which are unfounded. Moreover, academically gifted children often face special problems. So do their parents. Schools treat those children differently from those whose talents lie in other areas, like music, art, and sports. Gifted children may also be learning disabled, or have another disability while being highly intelligent.</p></div>
+<div class="paragraph-block"><p><span class="para-label">III.</span>Social and emotional difficulties are not directly linked to giftedness. Rather, they result from a lack of understanding by the child of the nature of their intellectual difference. Parents and teachers don't usually discuss this difference with them because of the concern that they may get a 'swelled head'. The risk is that gifted children may view their differences as 'weird' or 'bad' or try to ignore or deny them.</p></div>
+<div class="paragraph-block"><p><span class="para-label">IV.</span>Most of the athletes are allowed to develop their special skills at whatever rate best suits them. No one tries to stop them from becoming much better baseball players or swimmers than their classmates. Yet if an academically gifted child tries to do two years of work in one, that's viewed as potentially harmful. Much of the concern focuses on the non-academic areas of these gifted children's development.</p></div>
+<div class="paragraph-block"><p><span class="para-label">V.</span>Researchers emphasize that for the vast majority of academically gifted children those concerns are groundless. In fact, these children are more likely to develop social and even academic problems if they don't feel intellectually challenged. If gifted children don't go to challenging programs, they may not learn how to learn. Eventually, in college or graduate school, they feel emotionally overwhelmed when they can't just coast through their courses anymore.</p></div>
+<div class="paragraph-block"><p><span class="para-label">VI.</span>Gifted children represent both a challenge and a resource for schools. Educators have a responsibility to provide programs to meet the educational needs of gifted students who are capable of learning at advanced levels. Ideally, schools should have specifically trained teachers for gifted students to create a challenging and supportive learning environment for these children.</p></div>`,
+    questions: `<h3>Questions 15–20</h3>
+<div class="instr">Read the text and choose the correct heading for each paragraph from the list of headings below. There are more headings than paragraphs, so you will not use all of them. You cannot use any heading more than once. Mark your answers on the answer sheet.<br><br>
+<b>List of Headings:</b><br>
+<b>A</b> Gifted children have no support.<br>
+<b>B</b> Being gifted is not always easy.<br>
+<b>C</b> Special attitude is required.<br>
+<b>D</b> Lack of challenge may cause problems.<br>
+<b>E</b> Identifying the gifted child.<br>
+<b>F</b> Gifted children always become famous.<br>
+<b>G</b> Awareness of giftedness.<br>
+<b>H</b> Studying from home.</div>
+<div class="match-row qblock" id="qb-15"><div class="qnum">15</div><div class="person">Paragraph I</div><select class="q-select answer-select" data-q="q15"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+<div class="match-row qblock" id="qb-16"><div class="qnum">16</div><div class="person">Paragraph II</div><select class="q-select answer-select" data-q="q16"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+<div class="match-row qblock" id="qb-17"><div class="qnum">17</div><div class="person">Paragraph III</div><select class="q-select answer-select" data-q="q17"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+<div class="match-row qblock" id="qb-18"><div class="qnum">18</div><div class="person">Paragraph IV</div><select class="q-select answer-select" data-q="q18"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+<div class="match-row qblock" id="qb-19"><div class="qnum">19</div><div class="person">Paragraph V</div><select class="q-select answer-select" data-q="q19"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+<div class="match-row qblock" id="qb-20"><div class="qnum">20</div><div class="person">Paragraph VI</div><select class="q-select answer-select" data-q="q20"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>`
+  },
+  4: {
+    title: "TEST 1 – PART 4 (Questions 21–29)",
+    sub: "Read the following text for questions 21–29.",
+    passage: `<h2>Going to the Library in the Past</h2>
+<div class="paragraph-block"><p>When I go into our local library, I often watch children looking at the shelves filled with a variety of brightly coloured books. They pick a book, glance through a few of the pages and then almost immediately reject it before beginning to look at another book. I smile to myself for when I was a child in the 1910s, we were never allowed anywhere near the books. They were kept in some remote corner of the building to which only the librarian had access.</p></div>
+<div class="paragraph-block"><p>How, you may ask, did we manage to choose the book which we wanted to borrow? Well, immediately to the right of the entrance was a room which served two purposes: it was a reading room for the older members of the community and it contained catalogues in alphabetical order of the titles and authors of the books kept in the library. Using these, all one had to do was to write out a list of the books required. However, since most of us knew very few authors by name, and even fewer book titles, the whole process of borrowing a book was based upon guesses. There was no possibility of looking through the first few pages to help us form an opinion, no looking at illustrations to discover if a book might arouse our interest.</p></div>
+<div class="paragraph-block"><p>Even now I recall almost with pain some of the selections my friends and I made. We learned with dismay that titles often gave little guidance as to what the book was about. If we could have returned the book the next day, our irritation would have been considerably reduced, but this was not possible. The librarian did not allow us to bring back any book until we had kept it for at least a week.</p></div>
+<div class="paragraph-block"><p>Having written out your list, you presented it to the librarian. If you thought your troubles were finished, you were sadly mistaken. Your hands were inspected to make sure they were clean. More than once, one or other of us was sent out of the library and told to return when we had washed our hands.</p></div>
+<div class="paragraph-block"><p>Once the librarian was satisfied that we were clean enough, she would disappear into another room and return with the first book on our list which was available. When a book was returned, she would make a thorough inspection of the pages to make sure that it had not been damaged in any way. At least that way we never got blamed for something we had not done.</p></div>
+<div class="paragraph-block"><p>Although the librarian appeared very strict and frightening to a small boy, I owe her and the man who gave the library to the town an immense debt of gratitude. They led me into the land of story, romance and adventure, which in years to come brightened many a dull day.</p></div>`,
+    questions: `<h3>Questions 21–24</h3>
+<div class="instr">For questions <b>21–24</b>, choose the correct answer <b>A, B, C, or D</b>. Mark your answers on the answer sheet.</div>
+<div class="mcq-card qblock" id="qb-21"><div class="mcq-title">21. According to the first paragraph, how is life different for children today from life for children in the 1910s?</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q21" data-val="A" onclick="pickMCQ('q21','A')"><div class="letter">A</div><div style="padding-left:10px">They always get what they want.</div></div>
+  <div class="mcq-opt" data-q="q21" data-val="B" onclick="pickMCQ('q21','B')"><div class="letter">B</div><div style="padding-left:10px">They have a wider choice of books.</div></div>
+  <div class="mcq-opt" data-q="q21" data-val="C" onclick="pickMCQ('q21','C')"><div class="letter">C</div><div style="padding-left:10px">They are allowed to behave badly.</div></div>
+  <div class="mcq-opt" data-q="q21" data-val="D" onclick="pickMCQ('q21','D')"><div class="letter">D</div><div style="padding-left:10px">They spend more time reading books.</div></div>
+</div></div>
+<div class="mcq-card qblock" id="qb-22"><div class="mcq-title">22. It was difficult for children to know which books to choose because</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q22" data-val="A" onclick="pickMCQ('q22','A')"><div class="letter">A</div><div style="padding-left:10px">there was no list of authors.</div></div>
+  <div class="mcq-opt" data-q="q22" data-val="B" onclick="pickMCQ('q22','B')"><div class="letter">B</div><div style="padding-left:10px">the illustrations did not interest them.</div></div>
+  <div class="mcq-opt" data-q="q22" data-val="C" onclick="pickMCQ('q22','C')"><div class="letter">C</div><div style="padding-left:10px">there were only a few book titles.</div></div>
+  <div class="mcq-opt" data-q="q22" data-val="D" onclick="pickMCQ('q22','D')"><div class="letter">D</div><div style="padding-left:10px">they could not see the books in advance.</div></div>
+</div></div>
+<div class="mcq-card qblock" id="qb-23"><div class="mcq-title">23. How did children find out which books were available in the library?</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q23" data-val="A" onclick="pickMCQ('q23','A')"><div class="letter">A</div><div style="padding-left:10px">They had to write out a list.</div></div>
+  <div class="mcq-opt" data-q="q23" data-val="B" onclick="pickMCQ('q23','B')"><div class="letter">B</div><div style="padding-left:10px">They had to ask the librarian.</div></div>
+  <div class="mcq-opt" data-q="q23" data-val="C" onclick="pickMCQ('q23','C')"><div class="letter">C</div><div style="padding-left:10px">They had to look through the catalogues.</div></div>
+  <div class="mcq-opt" data-q="q23" data-val="D" onclick="pickMCQ('q23','D')"><div class="letter">D</div><div style="padding-left:10px">They had to order them.</div></div>
+</div></div>
+<div class="mcq-card qblock" id="qb-24"><div class="mcq-title">24. What does the writer say about book titles?</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q24" data-val="A" onclick="pickMCQ('q24','A')"><div class="letter">A</div><div style="padding-left:10px">Nobody knew any of them.</div></div>
+  <div class="mcq-opt" data-q="q24" data-val="B" onclick="pickMCQ('q24','B')"><div class="letter">B</div><div style="padding-left:10px">They told us what books were about.</div></div>
+  <div class="mcq-opt" data-q="q24" data-val="C" onclick="pickMCQ('q24','C')"><div class="letter">C</div><div style="padding-left:10px">There were not very many of them.</div></div>
+  <div class="mcq-opt" data-q="q24" data-val="D" onclick="pickMCQ('q24','D')"><div class="letter">D</div><div style="padding-left:10px">They were not very helpful.</div></div>
+</div></div>
+<h3 style="margin-top:24px">Questions 25–29</h3>
+<div class="instr">For questions <b>25–29</b>, decide if the following statements agree with the information given in the text. Mark your answers on the answer sheet.</div>
+<div class="match-row qblock" id="qb-25"><div class="qnum">25</div><div class="person">Anyone who wanted to take a book from a library should appear with washed hands.</div><select class="q-select answer-select" data-q="q25"><option value="">—</option><option value="True">A) True</option><option value="False">B) False</option><option value="No Information">C) No Information</option></select></div>
+<div class="match-row qblock" id="qb-26"><div class="qnum">26</div><div class="person">Librarian provided the requested book in the list without any order.</div><select class="q-select answer-select" data-q="q26"><option value="">—</option><option value="True">A) True</option><option value="False">B) False</option><option value="No Information">C) No Information</option></select></div>
+<div class="match-row qblock" id="qb-27"><div class="qnum">27</div><div class="person">When we were returning the rented book, a librarian would ask what we have read.</div><select class="q-select answer-select" data-q="q27"><option value="">—</option><option value="True">A) True</option><option value="False">B) False</option><option value="No Information">C) No Information</option></select></div>
+<div class="match-row qblock" id="qb-28"><div class="qnum">28</div><div class="person">The author had some fear of the librarian in his childhood.</div><select class="q-select answer-select" data-q="q28"><option value="">—</option><option value="True">A) True</option><option value="False">B) False</option><option value="No Information">C) No Information</option></select></div>
+<div class="match-row qblock" id="qb-29"><div class="qnum">29</div><div class="person">The author is grateful to the librarian for all his life.</div><select class="q-select answer-select" data-q="q29"><option value="">—</option><option value="True">A) True</option><option value="False">B) False</option><option value="No Information">C) No Information</option></select></div>`
+  },
+  5: {
+    title: "TEST 1 – PART 5 (Questions 30–35)",
+    sub: "Read the following text for questions 30–35.",
+    passage: `<h2>The Rise and Location of Cities</h2>
+<h3>Location is everything</h3>
+<div class="paragraph-block"><p>Our distant ancestors led pretty simple lives. Until around 10,000 BC, all humans were hunter-gatherers and lived a nomadic life, searching endlessly for food. It was the development of agriculture that enabled humans to settle down and live, first as farmers and then as villagers. Around 3500 BC, small towns began appearing in Mesopotamia, surrounded by defensive high walls and irrigated fields that fed the town's population.</p></div>
+<div class="paragraph-block"><p>In the thousand years that followed, when agriculture had become more of a science and crop yields had risen, fewer people were needed to produce food. People took other jobs, became wealthier and more and more chose to live in towns close to shops and markets. This worked well for centuries. Towns flourished and eventually one of the grandest, Rome, became the world's first city of more than one million people around 100 AD.</p></div>
+<div class="paragraph-block"><p>Although the fertile lands surrounding Rome could have adequately fed the city, the Roman people began importing food and became reliant on long supply chains. When Gaiseric the Vandal began withholding vital North African grain supplies from Rome in 455 AD, the city went into steep decline. The Dark Ages that ensued saw people deserting cities across Europe and returning to the countryside.</p></div>
+<h3>Make it accessible</h3>
+<div class="paragraph-block"><p>It was not until 1200 AD that people began flocking back to the cities, a trend encouraged by the growth of iron technology and further improvements in agriculture. Cities and towns began to spring up across Europe and Asia.</p></div>
+<div class="paragraph-block"><p>The main factor which determined where a city was founded, according to Derek Keene, Director of the Centre for Metropolitan History at the University of London's Institute of Historical Research, was simple geography. "Was it accessible to people who wished to trade there or bring in supplies?"</p></div>
+<div class="paragraph-block"><p>However, there were other important considerations. "A city might be successfully founded in a desert if there was a need for a staging post or an interchange on a trade route," he says. Then there were the simple demands of a ruler's ego, or a need to defend people against invaders. Finally, there was one other major motivating force: religion. "A sacred site attracts many visitors who require service," Keene says.</p></div>
+<div class="paragraph-block"><p>In medieval times, cities grew to exploit trade routes. Bruges in Belgium became rich by weaving wool from Britain. Florence, too, prospered from its wool industry until banking came to dominate its economy.</p></div>
+<div class="paragraph-block"><p>Constantinople became by far Europe's largest city and premiere trading centre, the true heir to the Roman legacy during the Middle Ages. The gateway between the Eastern Mediterranean, India and Africa on one side and Europe on the other, Constantinople played a crucial role in the trade of Eastern riches for Western wool and heavy iron products.</p></div>
+<div class="paragraph-block"><p>At the same time, Venice was prospering thanks to trade, its proximity to the sea, Africa and the treasures of Persia. The city-state traded luxury goods such as precious stones, spices, silks and ivory.</p></div>
+<h3>Cities that broke the rules</h3>
+<div class="paragraph-block"><p>The lure of trading riches has encouraged the growth of cities in unlikely locations. When the East India Trading Company needed a base with good access to the Ganges Valley, it founded Calcutta on swamp land. The site was the furthest inland point that could be reached by ocean-going ships, and the city has grown to a population of 15.5 million today. The most ludicrously located city has to be St Petersburg, built as the capital of a vast empire by Peter the Great.</p></div>`,
+    questions: `<h3>Questions 30–33</h3>
+<div class="instr">For questions <b>30–33</b>, fill in the missing information in the numbered spaces. Write <b>no more than ONE WORD and/or A NUMBER</b> for each question.</div>
+<div class="summary-box">
+  <p>Our ancestors who lived 100 centuries ago had the challenging task of looking for <span class="inline-qnum" id="qb-30">30</span><input type="text" class="word-input answer-input" data-q="q30" placeholder="30" autocomplete="off">.</p>
+  <p>Thanks to <span class="inline-qnum" id="qb-31">31</span><input type="text" class="word-input answer-input" data-q="q31" placeholder="31" autocomplete="off"> ancient people started living in a certain place.</p>
+  <p>Agriculture began to be not a very popular job as time passed by, and people took other jobs which made them even <span class="inline-qnum" id="qb-32">32</span><input type="text" class="word-input answer-input" data-q="q32" placeholder="32" autocomplete="off">.</p>
+  <p><span class="inline-qnum" id="qb-33">33</span><input type="text" class="word-input answer-input" data-q="q33" placeholder="33" autocomplete="off"> was the center where over a million residents lived in the first century.</p>
+</div>
+<h3 style="margin-top:24px">Questions 34–35</h3>
+<div class="instr">For questions <b>34–35</b>, choose the correct answer <b>A, B, C, or D</b>. Mark your answers on the answer sheet.</div>
+<div class="mcq-card qblock" id="qb-34"><div class="mcq-title">34. Which city lost its power and influence rapidly when it suffered food shortages?</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q34" data-val="A" onclick="pickMCQ('q34','A')"><div class="letter">A</div><div style="padding-left:10px">New York</div></div>
+  <div class="mcq-opt" data-q="q34" data-val="B" onclick="pickMCQ('q34','B')"><div class="letter">B</div><div style="padding-left:10px">Florence</div></div>
+  <div class="mcq-opt" data-q="q34" data-val="C" onclick="pickMCQ('q34','C')"><div class="letter">C</div><div style="padding-left:10px">Constantinople</div></div>
+  <div class="mcq-opt" data-q="q34" data-val="D" onclick="pickMCQ('q34','D')"><div class="letter">D</div><div style="padding-left:10px">Rome</div></div>
+</div></div>
+<div class="mcq-card qblock" id="qb-35"><div class="mcq-title">35. Which city was built on unsuitable land but has developed into a major world city?</div><div class="mcq-options">
+  <div class="mcq-opt" data-q="q35" data-val="A" onclick="pickMCQ('q35','A')"><div class="letter">A</div><div style="padding-left:10px">Bruges</div></div>
+  <div class="mcq-opt" data-q="q35" data-val="B" onclick="pickMCQ('q35','B')"><div class="letter">B</div><div style="padding-left:10px">St Petersburg</div></div>
+  <div class="mcq-opt" data-q="q35" data-val="C" onclick="pickMCQ('q35','C')"><div class="letter">C</div><div style="padding-left:10px">Calcutta</div></div>
+  <div class="mcq-opt" data-q="q35" data-val="D" onclick="pickMCQ('q35','D')"><div class="letter">D</div><div style="padding-left:10px">Venice</div></div>
+</div></div>`
+  }
+};
+const CORRECT = {
+  q1:"chocolate", q2:"thought", q3:"factory", q4:"live", q5:"built", q6:"work",
+  qA:"10", qB:"9", qC:"7", qD:"13", qE:"12", qF:"8", qG:"14", qH:"", qI:"", qJ:"11",
+  q15:"E", q16:"B", q17:"G", q18:"A", q19:"D", q20:"C",
+  q21:"B", q22:"D", q23:"C", q24:"D",
+  q25:"True", q26:"False", q27:"No Information", q28:"True", q29:"True",
+  q30:"food", q31:"agriculture", q32:"wealthier", q33:"Rome",
+  q34:"D", q35:"C"
+};
+const ACCEPT = {
+  q1:["chocolate"],
+  q2:["thought"],
+  q3:["factory"],
+  q4:["live"],
+  q5:["built"],
+  q6:["work"],
+  q30:["food"],
+  q31:["agriculture"],
+  q32:["wealthier"],
+  q33:["rome"]
+};
+const EXPLAIN = {
+  q1:"In the text, Cadbury's business is making chocolate ('Cadbury's Bournville chocolate' / 'cocoa and chocolate business'), so it was built for workers at the Cadbury's chocolate factory.",
+  q2:"Paragraph 4 uses 'thought' ('thought it would be a much healthier place' / 'thought that it was right'): at the time, people thought French chocolate was the highest quality.",
+  q3:"Paragraph 2 mentions moving 'the factory' to a new location, and 'Close to it, they built a village where the factory workers could...': The new factory opened in 1879.",
+  q4:"Paragraph 4 says workers deserved to 'live' and work in good conditions: they built a village where the factory workers could live.",
+  q5:"Paragraph 1 says Bournville was 'built' especially for workers: there were 313 houses on the site, and many more were built later.",
+  q6:"Paragraph 3 says 'for their employees to work': They thought their workers deserved to live and work in good conditions.",
+  qA:"Text 10 (The Ice Room) is open in winter only (seasonally) and serves Swedish (Scandinavian) fish dishes.",
+  qB:"Text 9 (The Ninja Castle) serves Japanese (foreign) food and offers private rooms for small groups so the family can eat alone.",
+  qC:"Text 7 (Top Secret) has a spy theme (character restaurant), serves chicken and meat in addition to fish, and has reasonable prices.",
+  qD:"Text 13 (Lights Off) has a completely black dining room where guests are guided and served by blind individuals.",
+  qE:"Text 12 (FLOOR 100) has private dining rooms for small groups (avoiding other people) and prepares food for all tastes (offering options besides steak).",
+  qF:"Text 8 (Undersea Restaurant) is 5m under the sea with views of ocean life, serves fresh seafood, and offers great discounts.",
+  qG:"Text 14 (The Enormous Steak) lets you watch animals from the windows (special views), serves steak (meat), and operates daily without closing on Sunday.",
+  qH:"Extra statement — none of the restaurants describe eating Indian meals by hand.",
+  qI:"Extra statement — none of the restaurants involve guests catching their own fish.",
+  qJ:"Text 11 (Food for all) lets guests chat to many others, pay what they can, and wash up if they don't have enough money.",
+  q15:"Paragraph I describes traits and behaviors used to recognize gifted children (early reading, independent work, curiosity) — Identifying the gifted child.",
+  q16:"Paragraph II explains the myths, fears, and special problems faced by academically gifted children and their parents — Being gifted is not always easy.",
+  q17:"Paragraph III discusses how children lack understanding of their intellectual difference because adults avoid discussing it — Awareness of giftedness.",
+  q18:"Paragraph IV shows how athletes are encouraged to progress fast while academically gifted children face resistance when advancing quickly — Gifted children have no support.",
+  q19:"Paragraph V states gifted children develop social and academic problems if they do not feel intellectually challenged — Lack of challenge may cause problems.",
+  q20:"Paragraph VI emphasizes that schools and specially trained teachers must provide tailored programs and environments — Special attitude is required.",
+  q21:"Paragraph 1 notes children today look at shelves filled with 'a variety of brightly coloured books' and freely pick and browse them, unlike in the 1910s.",
+  q22:"Paragraph 2 states there was 'no possibility of looking through the first few pages... no looking at illustrations' to form an opinion in advance.",
+  q23:"Paragraph 2 explains the room contained 'catalogues in alphabetical order of the titles and authors of the books kept in the library.'",
+  q24:"Paragraph 3 states that 'titles often gave little guidance as to what the book was about.'",
+  q25:"Paragraph 4 states: 'Your hands were inspected to make sure they were clean' and dirty-handed children were sent out to wash them.",
+  q26:"Paragraph 5 says she returned with 'the first book on our list which was available', following the list order rather than no order.",
+  q27:"Paragraph 5 says the librarian inspected the pages for damage upon return; nothing is mentioned about asking what was read.",
+  q28:"Paragraph 6 explicitly mentions: 'Although the librarian appeared very strict and frightening to a small boy...'",
+  q29:"Paragraph 6 states: 'I owe her and the man who gave the library to the town an immense debt of gratitude.'",
+  q30:"Paragraph 1 states hunter-gatherers lived a nomadic life 'searching endlessly for food.'",
+  q31:"Paragraph 1 states: 'It was the development of agriculture that enabled humans to settle down...'",
+  q32:"Paragraph 2 states: 'People took other jobs, became wealthier and more and more chose to live in towns...'",
+  q33:"Paragraph 2 states: 'Rome, became the world's first city of more than one million people around 100 AD.'",
+  q34:"Paragraph 3 states that when North African grain supplies were withheld from Rome in 455 AD, 'the city went into steep decline.'",
+  q35:"Paragraph 10 states the East India Trading Company 'founded Calcutta on swamp land' and it has grown to 15.5 million people today."
+};
+const Q_IDS = [
+  "q1","q2","q3","q4","q5","q6",
+  "qA","qB","qC","qD","qE","qF","qG","qH","qI","qJ",
+  "q15","q16","q17","q18","q19","q20",
+  "q21","q22","q23","q24","q25","q26","q27","q28","q29",
+  "q30","q31","q32","q33","q34","q35"
+];
+const Q_LABELS = [
+  "1","2","3","4","5","6",
+  "A","B","C","D","E","F","G","H","I","J",
+  "15","16","17","18","19","20",
+  "21","22","23","24","25","26","27","28","29",
+  "30","31","32","33","34","35"
+];
+const QTEXT = {
+  q1:"1 – workers at the Cadbury's _____ factory",
+  q2:"2 – people _____ French chocolate was the highest quality",
+  q3:"3 – The new _____ opened in 1879",
+  q4:"4 – where the factory workers could _____",
+  q5:"5 – and many more were _____ later",
+  q6:"6 – deserved to live and _____ in good conditions",
+  qA:"A) Tom would like to go to a restaurant that operates seasonally and taste Scandinavian cuisines.",
+  qB:"B) Emelie's family wants to lunch out and have foreign food. They'd prefer somewhere they can eat alone as a family...",
+  qC:"C) Sara and her friends ate in Spider-Man's Web last week. They would like to try another character restaurant this Thursday...",
+  qD:"D) Jim would like to have dinner in a scary restaurant where customers are served by the disabled.",
+  qE:"E) Jack's parents want to celebrate their summer wedding anniversary. They hate being with other people...",
+  qF:"F) Jasmine wants to take her teacher out for a meal in the evening. They will eat fish and the restaurant should have interesting views...",
+  qG:"G) Jon is staying with an English-speaking friend. They want to go to a restaurant with special views on Sunday...",
+  qH:"H) Mary would like to try to eat Indian meals by hand.",
+  qI:"I) Nora is fond of catching fish and preparing with it.",
+  qJ:"J) Ken is keen on meeting new people while having his meal. He needs a budget meal and doesn't mind doing some kitchen work...",
+  q15:"15 – Paragraph I", q16:"16 – Paragraph II", q17:"17 – Paragraph III",
+  q18:"18 – Paragraph IV", q19:"19 – Paragraph V", q20:"20 – Paragraph VI",
+  q21:"21. According to the first paragraph, how is life different for children today from life for children in the 1910s?",
+  q22:"22. It was difficult for children to know which books to choose because",
+  q23:"23. How did children find out which books were available in the library?",
+  q24:"24. What does the writer say about book titles?",
+  q25:"25. Anyone who wanted to take a book from a library should appear with washed hands.",
+  q26:"26. Librarian provided the requested book in the list without any order.",
+  q27:"27. When we were returning the rented book, a librarian would ask what we have read.",
+  q28:"28. The author had some fear of the librarian in his childhood.",
+  q29:"29. The author is grateful to the librarian for all his life.",
+  q30:"30 – challenging task of looking for _____",
+  q31:"31 – Thanks to _____ ancient people started living in a certain place",
+  q32:"32 – took other jobs which made them even _____",
+  q33:"33 – _____ was the center where over a million residents lived in the first century",
+  q34:"34. Which city lost its power and influence rapidly when it suffered food shortages?",
+  q35:"35. Which city was built on unsuitable land but has developed into a major world city?"
+};
+const answers = {};
+const savedPassage = {};
+let activePart = 1;
+let currentQ = 0;
+let testFinished = false;
+function normalizeAnswer(v){return String(v||'').trim().toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ');}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function answersMatch(id,user){
+  const u=normalizeAnswer(user);
+  if(!u || !CORRECT[id]) return false;
+  const list=ACCEPT[id]||[CORRECT[id]];
+  return list.some(x=>normalizeAnswer(x)===u);
+}
+function getCEFRLevel(score, total){
+  const pct = (score / total) * 100;
+  if(pct >= 86) return { code: "C2", title: "C2 (Mastery)", desc: "You understand complex texts, subtle meanings, and implied arguments with high accuracy." };
+  if(pct >= 72) return { code: "C1", title: "C1 (Effective Operational Proficiency)", desc: "You handle detailed texts, abstract ideas, and inference reliably." };
+  if(pct >= 54) return { code: "B2", title: "B2 (Vantage)", desc: "You understand main ideas and specific details across standard and semi-technical texts." };
+  if(pct >= 35) return { code: "B1", title: "B1 (Threshold)", desc: "You grasp clear everyday information and main points in familiar topics." };
+  if(pct >= 18) return { code: "A2", title: "A2 (Waystage)", desc: "You identify basic facts and simple phrases in short passages." };
+  return { code: "A1", title: "A1 (Breakthrough)", desc: "Beginner level — keep practicing reading comprehension and vocabulary." };
+}
+function calculateResults(){
+  let score = 0;
+  const correctItems = [];
+  Q_IDS.forEach((id, idx) => {
+    if(answersMatch(id, answers[id] || '')){
+      score++;
+      correctItems.push(Q_LABELS[idx]);
+    }
+  });
+  const total = Q_IDS.length;
+  const pct = Math.round((score / total) * 100);
+  const level = getCEFRLevel(score, total);
+  return { score, total, pct, level, correctItems };
+}
+function lockTestInputs(){
+  document.querySelectorAll('.answer-input, .answer-select').forEach(el => {
+    el.disabled = true;
+  });
+  document.querySelectorAll('.mcq-opt').forEach(opt => {
+    opt.style.pointerEvents = 'none';
+  });
+}
+function setCurrent(id){const i=Q_IDS.indexOf(id);if(i>=0){currentQ=i;renderDots();}}
+function isAnswered(id){return normalizeAnswer(answers[id])!=='';}
+function partOfIndex(idx){
+  if(idx <= 5) return 1;
+  if(idx <= 15) return 2;
+  if(idx <= 21) return 3;
+  if(idx <= 30) return 4;
+  return 5;
+}
+function switchPart(partNum, targetIdx = null){
+  const pPane = document.getElementById('passagePane');
+  if(pPane.innerHTML) savedPassage[activePart] = pPane.innerHTML;
+  activePart = partNum;
+  [1,2,3,4,5].forEach(n => document.getElementById('tab'+n).classList.toggle('active', n===partNum));
+  document.getElementById('partTitle').textContent = PARTS[partNum].title;
+  document.getElementById('partSub').textContent = PARTS[partNum].sub;
+  pPane.innerHTML = savedPassage[partNum] || PARTS[partNum].passage;
+  document.getElementById('qPane').innerHTML = PARTS[partNum].questions;
+  bindInputs();
+  if(testFinished) lockTestInputs();
+  if(targetIdx !== null){
+    currentQ = targetIdx;
+  } else {
+    currentQ = partNum===1 ? 0 : partNum===2 ? 6 : partNum===3 ? 16 : partNum===4 ? 22 : 31;
+  }
+  renderDots();
+}
+function bindInputs(){
+  document.querySelectorAll('.answer-select').forEach(el => {
+    if(answers[el.dataset.q]) el.value = answers[el.dataset.q];
+    el.addEventListener('change', ()=>{if(testFinished)return;answers[el.dataset.q]=el.value;setCurrent(el.dataset.q);renderDots();});
+    el.addEventListener('focus', ()=>setCurrent(el.dataset.q));
+  });
+  document.querySelectorAll('.answer-input').forEach(el => {
+    if(answers[el.dataset.q]) el.value = answers[el.dataset.q];
+    el.addEventListener('input', ()=>{if(testFinished)return;answers[el.dataset.q]=el.value;setCurrent(el.dataset.q);renderDots();});
+    el.addEventListener('focus', ()=>setCurrent(el.dataset.q));
+  });
+  document.querySelectorAll('.mcq-opt').forEach(opt => {
+    const q = opt.dataset.q;
+    if(answers[q] === opt.dataset.val) opt.classList.add('selected');
+  });
+}
+function pickMCQ(q, val){
+  if(testFinished) return;
+  answers[q] = (answers[q] === val) ? '' : val;
+  document.querySelectorAll(`.mcq-opt[data-q="${q}"]`).forEach(el => {
+    el.classList.toggle('selected', el.dataset.val === answers[q]);
+  });
+  setCurrent(q);
+  renderDots();
+}
+function renderDots(){
+  let d = `<span class="plabel">Part ${activePart}</span>`;
+  Q_IDS.forEach((id,i) => {
+    d += `<div class="dot ${isAnswered(id)?'ans':''} ${i===currentQ?'cur':''}" onclick="jumpToQ(${i})">${Q_LABELS[i]}</div>`;
+  });
+  document.getElementById('dotsBar').innerHTML = d;
+  document.getElementById('btnPrev').disabled = currentQ===0;
+  document.getElementById('btnNext').disabled = currentQ===Q_IDS.length-1;
+}
+function jumpToQ(i){
+  currentQ = Math.max(0, Math.min(Q_IDS.length-1, i));
+  const targetPart = partOfIndex(currentQ);
+  if(targetPart !== activePart){
+    switchPart(targetPart, currentQ);
+  }
+  const lbl = Q_LABELS[currentQ];
+  const el = document.getElementById('qb-' + lbl);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'center'});
+  const inp = document.querySelector(`[data-q="${Q_IDS[currentQ]}"]`);
+  if(inp && inp.focus) inp.focus();
+  renderDots();
+}
+function navQ(dir){jumpToQ(currentQ + dir);}
+// Highlight + notes
+const ctxMenu=document.getElementById('ctxMenu');let savedRange=null,clickedHL=null;
+function show(id){document.getElementById(id).style.display='';}
+function hide(id){document.getElementById(id).style.display='none';}
+function showMenu(e){ctxMenu.style.left=e.pageX+'px';ctxMenu.style.top=e.pageY+'px';ctxMenu.classList.add('show');}
+function onMU(e){
+  if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName))return;
+  const sel=window.getSelection(),txt=sel?sel.toString().trim():'',hlT=e.target.closest('.hl-yellow,.hl-note');
+  if(txt.length>0){savedRange=sel.getRangeAt(0).cloneRange();clickedHL=null;show('ctxHL');show('ctxSep1');show('ctxNote');hide('ctxSep2');hide('ctxClear');showMenu(e);e.stopPropagation();}
+  else if(hlT){clickedHL=hlT;savedRange=null;hide('ctxHL');hide('ctxSep1');hide('ctxNote');show('ctxSep2');show('ctxClear');showMenu(e);e.stopPropagation();}
+}
+document.getElementById('passagePane').addEventListener('mouseup',onMU);
+document.getElementById('qPane').addEventListener('mouseup',onMU);
+document.addEventListener('mousedown',e=>{if(!ctxMenu.contains(e.target))ctxMenu.classList.remove('show');});
+function wrapRange(cls,note){if(!savedRange)return;try{const sp=document.createElement('span');sp.className=cls;if(note)sp.dataset.note=note;savedRange.surroundContents(sp);}catch(err){const f=savedRange.extractContents(),sp=document.createElement('span');sp.className=cls;if(note)sp.dataset.note=note;sp.appendChild(f);savedRange.insertNode(sp);}window.getSelection().removeAllRanges();savedRange=null;}
+function doHighlight(){ctxMenu.classList.remove('show');wrapRange('hl-yellow',null);}
+function openNoteDialog(){ctxMenu.classList.remove('show');document.getElementById('noteText').value='';document.getElementById('noteDialog').classList.add('show');}
+function closeNote(){document.getElementById('noteDialog').classList.remove('show');savedRange=null;}
+function saveNote(){const v=document.getElementById('noteText').value.trim();if(!v||!savedRange){closeNote();return;}wrapRange('hl-note',v);closeNote();}
+function doClear(){ctxMenu.classList.remove('show');if(!clickedHL)return;const p=clickedHL.parentNode;while(clickedHL.firstChild)p.insertBefore(clickedHL.firstChild,clickedHL);p.removeChild(clickedHL);clickedHL=null;}
+// Draggable divider
+(function(){
+  const handle=document.getElementById('dragHandle');let dragging=false,startX=0,startW=0;
+  handle.addEventListener('mousedown',e=>{dragging=true;startX=e.clientX;startW=document.getElementById('passagePane').offsetWidth;handle.classList.add('active');document.body.style.cursor='col-resize';document.body.style.userSelect='none';e.preventDefault();});
+  document.addEventListener('mousemove',e=>{if(!dragging)return;const total=document.getElementById('splitWrap').offsetWidth-handle.offsetWidth;let w=Math.max(240,Math.min(total-280,startW+(e.clientX-startX)));const p=document.getElementById('passagePane');p.style.width=w+'px';p.style.minWidth=w+'px';});
+  document.addEventListener('mouseup',()=>{if(!dragging)return;dragging=false;handle.classList.remove('active');document.body.style.cursor='';document.body.style.userSelect='';});
+})();
+let secs=0,timerStarted=false,timerStopped=false,timerInterval=null;
+function renderTimer(){const mins=Math.floor(secs/60),seconds=secs%60;document.getElementById('timerTxt').textContent=String(mins).padStart(2,'0')+':'+String(seconds).padStart(2,'0');}
+function startTimer(){if(timerStarted||timerStopped)return;timerStarted=true;renderTimer();timerInterval=setInterval(()=>{secs++;renderTimer();},1000);}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}timerStarted=false;timerStopped=true;}
+function openFinishConfirm(){
+  if(testFinished){
+    openReview();
+    return;
+  }
+  document.getElementById('finishConfirm').classList.add('on');
+}
+function closeFinishConfirm(){
+  document.getElementById('finishConfirm').classList.remove('on');
+}
+function confirmFinishTest(){
+  testFinished = true;
+  stopTimer();
+  lockTestInputs();
+  closeFinishConfirm();
+  const fBtn = document.getElementById('finishTestBtn');
+  fBtn.textContent = 'Finished';
+  fBtn.classList.add('finished');
+  openReview();
+}
+function openReview(){
+  if(!testFinished) return;
+  const res = calculateResults();
+  const timeStr = document.getElementById('timerTxt').textContent;
+  const correctText = res.correctItems.length ? res.correctItems.join(', ') : 'None';
+  let items='';
+  Q_IDS.forEach((id,idx)=>{
+    const user=answers[id]||'', ok=answersMatch(id,user);
+    const corrDisplay = CORRECT[id] || 'Extra (No match)';
+    items+=`<div class="ritem"><div class="rlabel">Item ${Q_LABELS[idx]}</div><div style="margin-bottom:5px">${escapeHTML(QTEXT[id])}</div><div>Your answer: <b>${escapeHTML(user||'—')}</b> &nbsp; ${ok?'<span class="ok-lbl">✓ Correct</span>':'<span class="bad-lbl">✗ Incorrect</span> &nbsp; Key: <b>'+escapeHTML(corrDisplay)+'</b>'}</div><div class="explain-box"><b>Explanation:</b> ${escapeHTML(EXPLAIN[id]||'')}</div></div>`;
+  });
+  document.getElementById('scoreCard').innerHTML=`
+    <div class="score-top">
+      <div class="band">${res.score} / ${res.total}</div>
+      <div class="level-badge">Level: ${escapeHTML(res.level.title)}</div>
+    </div>
+    <div><b>Correct answers:</b> ${res.score} out of ${res.total} (${res.pct}%) &nbsp; | &nbsp; <b>Time:</b> ${timeStr}</div>
+    <div class="level-desc">${escapeHTML(res.level.desc)}</div>`;
+  document.getElementById('correctSummaryBox').innerHTML =
+    `<b>Correct items (${res.correctItems.length}):</b> ${escapeHTML(correctText)}`;
+  document.getElementById('revItems').innerHTML=items;
+  document.getElementById('overlay').classList.add('on');
+}
+function closeReview(){document.getElementById('overlay').classList.remove('on');}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeReview();});
+document.getElementById('finishConfirm').addEventListener('click',e=>{if(e.target===e.currentTarget)closeFinishConfirm();});
+switchPart(1, 0);
+startTimer();
+</script>
+</body>
+</html>
